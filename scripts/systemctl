@@ -1,0 +1,99 @@
+#!/bin/sh
+# Bounded service-control shim for non-systemd Docker container parity.
+set -eu
+
+ACTION="${1:-}"
+SERVICE="${2:-}"
+PG_PID="/var/run/pulseinfra/postgresql.pid"
+PG_BIN="/usr/local/bin/mock_pg_daemon.py"
+
+read_safe_pg_pid() {
+    if [ ! -f "$PG_PID" ] || [ -L "$PG_PID" ]; then
+        return 1
+    fi
+    pid="$(cat "$PG_PID" 2>/dev/null || true)"
+    case "$pid" in
+        ''|*[!0-9]*) return 1 ;;
+    esac
+    if [ "$pid" -le 1 ]; then
+        return 1
+    fi
+    if [ -r "/proc/$pid/cmdline" ] && grep -q "mock_pg_daemon.py" "/proc/$pid/cmdline" 2>/dev/null; then
+        echo "$pid"
+        return 0
+    fi
+    return 1
+}
+
+stop_pg_if_running() {
+    if pid="$(read_safe_pg_pid)"; then
+        kill "$pid" 2>/dev/null || true
+    fi
+    rm -f "$PG_PID"
+}
+
+case "$SERVICE" in
+    nginx)
+        case "$ACTION" in
+            status)
+                pgrep -x nginx >/dev/null 2>&1 && echo "nginx.service active (running)" || { echo "nginx.service inactive (dead)"; exit 3; }
+                ;;
+            start)
+                nginx -t >/dev/null 2>&1
+                pgrep -x nginx >/dev/null 2>&1 || nginx
+                ;;
+            stop)
+                nginx -s quit >/dev/null 2>&1 || pkill -x nginx || true
+                ;;
+            reload)
+                nginx -t >/dev/null 2>&1
+                if pgrep -x nginx >/dev/null 2>&1; then nginx -s reload; else nginx; fi
+                ;;
+            restart)
+                nginx -t >/dev/null 2>&1
+                pkill -x nginx >/dev/null 2>&1 || true
+                sleep 0.2
+                nginx
+                ;;
+            *)
+                echo "Unsupported systemctl action: $ACTION" >&2
+                exit 1
+                ;;
+        esac
+        ;;
+    postgresql|salik-db|pulseinfra-db)
+        case "$ACTION" in
+            status)
+                if read_safe_pg_pid >/dev/null; then
+                    echo "postgresql.service active (running)"
+                else
+                    echo "postgresql.service inactive (dead)"
+                    exit 3
+                fi
+                ;;
+            start)
+                if ! read_safe_pg_pid >/dev/null; then
+                    nohup python3 "$PG_BIN" >/var/log/pulseinfra/pg.log 2>&1 &
+                    sleep 0.2
+                fi
+                ;;
+            stop)
+                stop_pg_if_running
+                ;;
+            restart|reload)
+                stop_pg_if_running
+                sleep 0.2
+                nohup python3 "$PG_BIN" >/var/log/pulseinfra/pg.log 2>&1 &
+                sleep 0.2
+                ;;
+            *)
+                echo "Unsupported systemctl action: $ACTION" >&2
+                exit 1
+                ;;
+        esac
+        ;;
+    *)
+        echo "Service not managed by PulseInfra shim: $SERVICE" >&2
+        exit 1
+        ;;
+esac

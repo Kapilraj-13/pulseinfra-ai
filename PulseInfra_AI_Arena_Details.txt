@@ -1,0 +1,111 @@
+================================================================================
+PULSEINFRA AI — ADD-ONS, ATTACKS & DEFENSES, AND JUDGE SCORING DETAILS
+================================================================================
+
+1. ADD-ONS & HARDENED FEATURES (BEYOND THE BASELINE)
+--------------------------------------------------------------------------------
+To beat elite competitors and survive adversarial review, the following add-ons
+were engineered into the winning PulseInfra AI blueprint (Champion: a008):
+
+  [A] AST Security Gatekeeper Hardening (Layer 3 - bashlex)
+      - Blocks not only obfuscated `r\m -rf` and `&&` chains, but also:
+        * `tee` writes to protected paths (/etc, /var/www, /)
+        * `service` / `systemctl` destructive or unapproved subcommands
+        * `sed -i` in-place edits on unapproved system files
+        * `cat` / redirection overwrites (`> /etc/...`)
+        * Relative path traversal (`../`) escaping the target directory
+
+  [B] Explicit Human-in-the-Loop (HITL) Resume Path (Test 4)
+      - Added `BLOCKED_HITL` state with explicit Approve / Reject controls.
+      - When `bashlex` catches a dangerous command (e.g., `systemctl status nginx && r\m -rf /var/www`),
+        the UI flashes the Blue Padlock Shield, pauses execution, and logs the
+        human decision into the SHA-256 audit chain before resuming or aborting.
+
+  [C] Dual-Mode Sandbox Parity (Layer 4)
+      - `DockerSandbox`: Persistent `--network none` container locally.
+      - `SimulatedSandbox`: In-memory virtual node for Streamlit Community Cloud.
+      - Both backends handle compound ASTs and `systemctl` shims identically,
+        eliminating "works locally, crashes on Streamlit Cloud" failures.
+
+  [D] Rollback & Immutable AuditLedger Fixes (Layer 5)
+      - Fixed 64 KB snapshot truncation so large config/log rollbacks (Scenario 2)
+        restore cleanly without data loss.
+      - Disk-persisted `AuditLedger` (`audit_log.json`) with chained SHA-256 hashes
+        (`prev_hash` + `entry_hash`) for tamper-evident government compliance.
+
+  [E] Cross-Platform Portability & Live UI Sync (Layer 6)
+      - Resolved Windows/Linux `fcntl` import incompatibility so the app runs
+        cleanly on both Windows dev machines and Linux cloud containers.
+      - Live SVG Visual Shape Map synced to all 4 Chaos Scenarios:
+        * Green Circle = Healthy
+        * Yellow Gear = Healing in Sandbox
+        * Red Fractured Hexagon = Syntax / Service Crash (DubaiNow_Gateway)
+        * Expanding Orange Triangle = Disk Full (RTA_Transit_Node)
+        * Snapped Link = Dead Port 5432 (Salik_Payment_DB)
+        * Blue Padlock Shield = AST Blocked (Rogue AI Trap)
+
+
+2. ARENA TOURNAMENT ATTACKS & DEFENSES (3 ROUNDS, 8 AGENTS -> 1 CHAMPION)
+--------------------------------------------------------------------------------
+Champion: a008
+Strategy Card: Expert panel + Research, then synthesise + Maximal rigour
+
+  ROUND 1: a008 beat a003 (Score: 89.5 vs 56.0)
+  Attacks Raised & Defended/Fixed:
+    1. AST bypasses via `tee`, `service`, `sed`, relative paths, and `cat`
+       -> Fixed by normalizing command tokens and inspecting redirections/paths in AST.
+    2. Missing `DockerSandbox`, `mock_pg_daemon.py`, and `systemctl` shim
+       -> Fixed by providing complete executable sandbox & daemon shims.
+    3. Missing `app.py`, `topology_ui.py`, `chaos.py`, and live shape/link sync
+       -> Fixed by delivering full Streamlit UI + SVG topology state machine.
+    4. Missing `BLOCKED_HITL` approve/reject resume path
+       -> Fixed by adding explicit HITL state transitions and UI buttons.
+    5. `SimulatedSandbox` exit 127 on compound ASTs and command variants
+       -> Fixed by supporting chained/compound command evaluation in SimulatedSandbox.
+    6. 64 KB snapshot truncation wiping Scenario 2 rollback
+       -> Fixed by removing arbitrary truncation limits on config snapshots.
+    7. Single-attempt escalation and missing disk persistence in `AuditLedger`
+       -> Fixed by persisting SHA-256 hash-chained entries to disk.
+
+  ROUND 2: a008 beat a004 (Score: 90.0 vs 90.0 — Won on Tiebreak)
+  Attacks Raised & Defended/Fixed:
+    1. Strict AST validation edge cases
+       -> Rebutted & verified with hardened AST walker.
+    2. Sandbox parity between Docker and Simulated modes
+       -> Rebutted & verified with unified backend interface.
+    * Why a008 won the tiebreak: Superior complete executable scripts and
+      hardened AST guard implementation.
+
+  ROUND 3 (FINAL): a008 beat a006 (Score: 88.0 vs 76.0)
+  Attacks Raised & Defended/Fixed:
+    1. Platform-dependent `fcntl` import on Windows
+       -> Successfully rebutted/guarded for cross-platform Windows + Linux execution.
+    * Why a008 won the Final: Superior architectural rigor and a comprehensive
+      Streamlit app with a 20+ case red-team security test suite.
+
+
+3. HOW JUDGES SCORE & WHY PULSEINFRA AI WINS
+--------------------------------------------------------------------------------
+  [A] Arena Evaluation Rubric (100 Points)
+      - Correctness (30%): No bugs, no false claims, verified code & commands.
+      - Completeness (25%): Every stated requirement met (all 6 layers + 4 scenarios).
+      - Robustness (20%): Every attack fixed or rebutted without breaking other parts.
+      - Specificity (15%): Exact file paths, module interfaces, and runnable commands.
+      - Clarity (10%): Clean, scannable structure with zero fluff.
+      - Fatal Rule: Any verified fatal flaw (broken code, bypassed security) loses
+        automatically against a non-fatal solution.
+
+  [B] Create AI Agents Championship Judging Pillars
+      1. Autonomy & Agentic Capability:
+         Judges penalize passive chatbots. PulseInfra AI executes a closed 6-layer
+         autonomous loop (Compact -> Reason -> AST Check -> Sandbox Test -> Apply -> Audit).
+      2. Practicality & Real-World Impact:
+         Targets AED 20,500/min enterprise downtime with Dubai-specific nodes
+         (DubaiNow_Gateway, RTA_Transit_Node, Salik_Payment_DB) and <45s recovery.
+      3. Innovation & Creativity:
+         Compiler-level `bashlex` AST Gatekeeper (catches `r\m -rf` obfuscation) +
+         Visual Shape Map so non-technical leaders understand outages in 1 second.
+      4. Scalability & Commercial Viability:
+         1-click config rollback + tamper-evident SHA-256 JSON audit log built
+         for government, telecom, and FinTech compliance.
+================================================================================

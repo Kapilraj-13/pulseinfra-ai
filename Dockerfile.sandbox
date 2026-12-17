@@ -1,0 +1,15 @@
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    nginx python3 iproute2 procps ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /var/log/pulseinfra /var/run/pulseinfra /etc/nginx/conf.d \
+    && chmod 0755 /var/run/pulseinfra \
+    && chown -R www-data:www-data /var/log/pulseinfra
+
+COPY scripts/mock_pg_daemon.py /usr/local/bin/mock_pg_daemon.py
+COPY scripts/systemctl /usr/local/bin/systemctl
+RUN chmod +x /usr/local/bin/mock_pg_daemon.py /usr/local/bin/systemctl
+
+CMD ["/bin/sh", "-c", "systemctl start nginx && systemctl start postgresql && tail -f /dev/null"]

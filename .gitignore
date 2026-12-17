@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.pulseinfra_state/
+.coverage
+.agents/
+snapshots/
+audit_log.json
+.arena/
