@@ -75,18 +75,22 @@ JUDGE_SCENARIOS = [
 ]
 
 
-def _resolve_groq_key() -> str:
-    env_key = os.environ.get("GROQ_API_KEY", "").strip()
-    if is_usable_api_key(env_key):
-        return env_key
+def _resolve_setting(name: str, default: str = "") -> str:
+    env_val = os.environ.get(name, "").strip()
+    if env_val:
+        return env_val
     try:
-        raw_secret = st.secrets.get("GROQ_API_KEY")
-        secret_key = str(raw_secret).strip() if raw_secret is not None else ""
-        if is_usable_api_key(secret_key):
-            return secret_key
+        raw_secret = st.secrets.get(name)
+        if raw_secret is not None:
+            return str(raw_secret).strip()
     except (FileNotFoundError, KeyError, AttributeError):
         pass
-    return ""
+    return default
+
+
+def _resolve_groq_key() -> str:
+    candidate = _resolve_setting("GROQ_API_KEY", "")
+    return candidate if is_usable_api_key(candidate) else ""
 
 
 def _default_story() -> dict[str, str]:
@@ -99,10 +103,11 @@ def _default_story() -> dict[str, str]:
 
 
 def _init_orchestrator() -> PulseOrchestrator:
-    mode = os.environ.get("PULSE_SANDBOX_MODE", "auto")
+    mode = _resolve_setting("PULSE_SANDBOX_MODE", "auto")
+    model = _resolve_setting("GROQ_MODEL", "openai/gpt-oss-120b")
     sandbox = create_sandbox(mode)
     ledger = AuditLedger(".pulseinfra_state")
-    engine = ReasoningEngine(api_key=_resolve_groq_key())
+    engine = ReasoningEngine(api_key=_resolve_groq_key(), model=model)
     return PulseOrchestrator(sandbox, engine, ledger)
 
 
